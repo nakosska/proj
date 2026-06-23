@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест уведомлений</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f3f4f6;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        button {
+            background: #f97316;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #ea580c;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        .success { background: #d1fae5; color: #065f46; }
+        .error { background: #fee2e2; color: #991b1b; }
+        .info { background: #dbeafe; color: #1e40af; }
+        h2 { color: #1f2937; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>🔔 Тест уведомлений</h2>
+    <p>Нажмите на кнопки, чтобы проверить работу уведомлений:</p>
+    
+    <button id="requestBtn">1️⃣ Запросить разрешение</button>
+    <button id="testBtn">2️⃣ Показать тестовое уведомление</button>
+    <button id="taskBtn">3️⃣ Уведомление "Новая задача"</button>
+    
+    <div id="status" class="status info">
+        ⏳ Статус: ожидание. Нажмите "Запросить разрешение"
+    </div>
+</div>
+
+<div class="card">
+    <h3>📋 Инструкция:</h3>
+    <ol>
+        <li>Нажмите <strong>"Запросить разрешение"</strong> → выберите <strong>"Разрешить"</strong></li>
+        <li>Нажмите <strong>"Показать тестовое уведомление"</strong> → должно появиться всплывающее окно</li>
+        <li>Нажмите <strong>"Уведомление 'Новая задача'"</strong> → уведомление о задаче</li>
+    </ol>
+    <p><strong>✅ Если появилось всплывающее окно — уведомления работают!</strong></p>
+</div>
+
+<script>
+    const statusDiv = document.getElementById('status');
+    
+    // Функция для обновления статуса
+    function updateStatus(message, type = 'info') {
+        statusDiv.innerHTML = message;
+        statusDiv.className = `status ${type}`;
+    }
+    
+    // Кнопка 1: Запрос разрешения
+    document.getElementById('requestBtn').addEventListener('click', function() {
+        if (!('Notification' in window)) {
+            updateStatus('❌ Ваш браузер не поддерживает уведомления', 'error');
+            return;
+        }
+        
+        Notification.requestPermission().then(function(permission) {
+            if (permission === 'granted') {
+                updateStatus('✅ Разрешение получено! Теперь можно отправлять уведомления', 'success');
+                // Показываем приветственное уведомление
+                new Notification('✅ Уведомления включены', {
+                    body: 'Вы будете получать уведомления о событиях',
+                    icon: 'https://cdn-icons-png.flaticon.com/512/5610/5610947.png'
+                });
+            } else if (permission === 'denied') {
+                updateStatus('❌ Разрешение отклонено. Нажмите на значок замка 🔒 в адресной строке и разрешите уведомления', 'error');
+            } else {
+                updateStatus('⚠️ Разрешение не получено, попробуйте ещё раз', 'error');
+            }
+        });
+    });
+    
+    // Кнопка 2: Тестовое уведомление
+    document.getElementById('testBtn').addEventListener('click', function() {
+        if (Notification.permission === 'granted') {
+            new Notification('🔔 Тестовое уведомление', {
+                body: 'Если вы видите это сообщение — уведомления работают!',
+                icon: 'https://cdn-icons-png.flaticon.com/512/5610/5610947.png'
+            });
+            updateStatus('✅ Уведомление отправлено! Посмотрите в правый верхний угол экрана', 'success');
+        } else {
+            updateStatus('⚠️ Сначала нажмите "Запросить разрешение" и разрешите уведомления', 'error');
+        }
+    });
+    
+    // Кнопка 3: Уведомление о новой задаче
+    document.getElementById('taskBtn').addEventListener('click', function() {
+        if (Notification.permission === 'granted') {
+            new Notification('📋 Новая задача', {
+                body: 'Вам назначена задача: "Сделать замеры на объекте"',
+                icon: 'https://cdn-icons-png.flaticon.com/512/5610/5610947.png'
+            });
+            updateStatus('✅ Уведомление о задаче отправлено!', 'success');
+        } else {
+            updateStatus('⚠️ Сначала нажмите "Запросить разрешение" и разрешите уведомления', 'error');
+        }
+    });
+    
+    // При загрузке страницы проверяем текущий статус
+    if ('Notification' in window) {
+        if (Notification.permission === 'granted') {
+            updateStatus('✅ Уведомления уже разрешены! Можете сразу отправлять', 'success');
+        } else if (Notification.permission === 'denied') {
+            updateStatus('❌ Уведомления заблокированы. Нажмите на значок замка 🔒 в адресной строке и разрешите', 'error');
+        } else {
+            updateStatus('⏳ Нажмите "Запросить разрешение" и выберите "Разрешить"', 'info');
+        }
+    } else {
+        updateStatus('❌ Ваш браузер не поддерживает уведомления', 'error');
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+    "name": "project/manager",
+    "description": "Система управления проектами",
+    "require": {
+        "php": ">=7.4",
+        "phpoffice/phpspreadsheet": "^1.29"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5"
+    },
+    "config": {
+        "platform": {
+            "php": "8.2"
+        },
+        "allow-plugins": false,
+        "audit": {
+            "block-insecure": false,
+            "abandoned": "ignore"
+        },
+        "optimize-autoloader": true
+    },
+    "autoload": {
+        "classmap": [
+            "config/",
+            "api/",
+            "includes/"
+        ]
+    }
+}
